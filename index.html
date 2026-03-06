@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>اعرف نفسك</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Cairo;
+}
+
+body{
+background:#f0f2f5;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* التطبيق */
+
+.app{
+width:100%;
+max-width:420px;
+height:90vh;
+background:#ffffff;
+border-radius:20px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+box-shadow:0 5px 25px rgba(0,0,0,0.15);
+}
+
+/* الهيدر */
+
+.header{
+background:#25d366;
+color:white;
+padding:15px;
+text-align:center;
+font-weight:bold;
+font-size:18px;
+}
+
+/* الصفحات */
+
+.stage{
+display:none;
+opacity:0;
+transition:.4s;
+}
+
+.stage.active{
+display:flex;
+flex-direction:column;
+flex:1;
+opacity:1;
+}
+
+/* الشات */
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:12px;
+background:#e5ddd5;
+}
+
+/* الرسائل */
+
+.msg{
+max-width:75%;
+background:#dcf8c6;
+padding:8px 10px;
+margin:6px 0;
+border-radius:10px;
+margin-left:auto;
+font-size:14px;
+animation:fade .25s;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
+
+.time{
+font-size:10px;
+color:#555;
+text-align:left;
+}
+
+.tick{
+font-size:11px;
+color:#777;
+margin-right:4px;
+}
+
+/* الكتابة */
+
+.typing{
+font-size:12px;
+color:#666;
+padding:4px 10px;
+}
+
+/* منطقة الإدخال */
+
+.inputArea{
+display:flex;
+padding:10px;
+background:#f0f2f5;
+}
+
+input{
+flex:1;
+padding:10px;
+border-radius:20px;
+border:1px solid #ddd;
+margin-left:6px;
+}
+
+button{
+background:#25d366;
+border:none;
+padding:10px 14px;
+border-radius:50%;
+cursor:pointer;
+color:white;
+font-weight:bold;
+}
+
+/* الأزرار */
+
+.controls{
+text-align:center;
+padding:8px;
+background:#ffffff;
+border-top:1px solid #eee;
+}
+
+.controls button{
+border-radius:8px;
+margin:3px;
+padding:6px 10px;
+}
+
+/* المودال */
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.4);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.modalBox{
+background:white;
+padding:20px;
+border-radius:12px;
+text-align:center;
+max-width:300px;
+}
+
+.modalBox img{
+width:110px;
+margin-bottom:10px;
+}
+
+.result{
+padding:20px;
+line-height:2;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header" id="title">اعرف نفسك</div>
+
+<!-- الصفحة الرئيسية -->
+
+<div id="home" class="stage active">
+
+<div class="result">
+
+خليك صريح مع نفسك<br>
+واجه نفسك وخوفك<br><br>
+
+رحلة من 3 مراحل:<br>
+
+1️⃣ الماضي<br>
+2️⃣ الحاضر<br>
+3️⃣ المستقبل<br><br>
+
+<button onclick="start()">ابدأ الرحلة</button>
+
+</div>
+
+</div>
+
+<!-- الماضي -->
+
+<div id="past" class="stage">
+
+<div class="chat" id="pastChat"></div>
+
+<div class="inputArea">
+
+<button onclick="send('past')">➤</button>
+
+<input id="pastInput" placeholder="اكتب لنفسك...">
+
+</div>
+
+<div class="controls">
+
+<button onclick="savePDF('past')">PDF</button>
+<button onclick="next('present')">التالي</button>
+
+</div>
+
+</div>
+
+<!-- الحاضر -->
+
+<div id="present" class="stage">
+
+<div class="chat" id="presentChat"></div>
+
+<div class="inputArea">
+
+<button onclick="send('present')">➤</button>
+
+<input id="presentInput" placeholder="اكتب لنفسك...">
+
+</div>
+
+<div class="controls">
+
+<button onclick="savePDF('present')">PDF</button>
+<button onclick="next('future')">التالي</button>
+
+</div>
+
+</div>
+
+<!-- المستقبل -->
+
+<div id="future" class="stage">
+
+<div class="chat" id="futureChat"></div>
+
+<div class="inputArea">
+
+<button onclick="send('future')">➤</button>
+
+<input id="futureInput" placeholder="اكتب لنفسك...">
+
+</div>
+
+<div class="controls">
+
+<button onclick="savePDF('future')">PDF</button>
+<button onclick="result()">النتيجة</button>
+
+</div>
+
+</div>
+
+<!-- النتيجة -->
+
+<div id="result" class="stage">
+
+<div class="result" id="analysis"></div>
+
+<button onclick="resetGame()">إعادة الرحلة</button>
+
+</div>
+
+</div>
+
+<!-- الآية -->
+
+<div class="modal" id="modal">
+
+<div class="modalBox">
+
+<img src="./Jesus.jpg">
+
+<p id="verse"></p>
+
+<br>
+
+<button onclick="closeVerse()">إغلاق</button>
+
+</div>
+
+</div>
+
+<script>
+
+let data=JSON.parse(localStorage.getItem("gameData"))||{
+past:[],
+present:[],
+future:[]
+}
+
+function saveData(){
+localStorage.setItem("gameData",JSON.stringify(data))
+}
+
+function start(){
+change("past")
+document.getElementById("title").innerText="الماضي"
+loadChat("past")
+}
+
+function change(id){
+
+document.querySelectorAll(".stage").forEach(s=>s.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+loadChat(id)
+
+}
+
+function time(){
+
+let d=new Date()
+
+return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")
+
+}
+
+function send(stage){
+
+let input=document.getElementById(stage+"Input")
+
+let text=input.value.trim()
+
+if(!text) return
+
+data[stage].push(text)
+
+saveData()
+
+addMsg(stage,text)
+
+input.value=""
+
+}
+
+function addMsg(stage,text){
+
+let msg=document.createElement("div")
+
+msg.className="msg"
+
+msg.innerHTML=text+"<div class='time'><span class='tick'>✔</span>"+time()+"</div>"
+
+document.getElementById(stage+"Chat").appendChild(msg)
+
+scroll(stage)
+
+}
+
+function scroll(stage){
+
+let chat=document.getElementById(stage+"Chat")
+
+chat.scrollTop=chat.scrollHeight
+
+}
+
+function loadChat(stage){
+
+let chat=document.getElementById(stage+"Chat")
+
+chat.innerHTML=""
+
+if(!data[stage]) return
+
+data[stage].forEach(t=>addMsg(stage,t))
+
+}
+
+function next(stage){
+
+showVerse()
+
+setTimeout(()=>{
+
+change(stage)
+
+document.getElementById("title").innerText=
+
+stage==="present"?"الحاضر":"المستقبل"
+
+},600)
+
+}
+
+function savePDF(stage){
+
+const { jsPDF } = window.jspdf
+
+let doc=new jsPDF()
+
+doc.text(data[stage].join("\n"),10,10)
+
+doc.save(stage+".pdf")
+
+}
+
+function showVerse(){
+
+let verses=[
+
+"الأشياء العتيقة قد مضت هوذا الكل قد صار جديدًا",
+
+"تعرفون الحق والحق يحرركم",
+
+"لا تهتموا للغد لأن الغد يهتم بما لنفسه"
+
+]
+
+document.getElementById("verse").innerText=
+
+verses[Math.floor(Math.random()*verses.length)]
+
+document.getElementById("modal").style.display="flex"
+
+}
+
+function closeVerse(){
+document.getElementById("modal").style.display="none"
+}
+
+function result(){
+
+change("result")
+
+let p=data.past.join(" ").split(" ").length
+let pr=data.present.join(" ").split(" ").length
+let f=data.future.join(" ").split(" ").length
+
+document.getElementById("analysis").innerHTML=
+
+`
+🕰 كلمات الماضي: ${p}<br>
+🧠 كلمات الحاضر: ${pr}<br>
+🔮 كلمات المستقبل: ${f}<br><br>
+رحلتك بدأت بفهم الماضي ثم مواجهة الحاضر والتفكير في المستقبل.
+`
+
+}
+
+function resetGame(){
+
+localStorage.removeItem("gameData")
+
+location.reload()
+
+}
+
+document.querySelectorAll("input").forEach(inp=>{
+
+inp.addEventListener("keypress",e=>{
+
+if(e.key==="Enter"){
+
+let id=inp.id.replace("Input","")
+
+send(id)
+
+}
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
+
